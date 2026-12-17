@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>แบบทดสอบหลังเรียน (Post-test) | การหักเหของแสงผ่านเลนส์ ม.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B365D;
+    --teal: #0D7377;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --danger: #DC2626;
+    --warn: #D97706;
+    --ok: #16A34A;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input, select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  body {
+    margin: 0;
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 16px;
+    border-bottom: 4px solid var(--teal);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .topbar-sub { font-size: 12px; color: #BAE6FD; }
+  .timer-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .timer-pill.urgent { background: var(--danger); border-color: #FCA5A5; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+  .container {
+    max-width: 680px;
+    margin: 16px auto 32px;
+    padding: 0 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    border: 1px solid #E2E8F0;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-navy { background: #E0F2FE; color: var(--navy); }
+  .badge-warn { background: #FEF3C7; color: #92400E; }
+  .badge-danger { background: #FEE2E2; color: #991B1B; }
+  .badge-ok { background: #DCFCE7; color: #166534; }
+
+  .rule-box {
+    background: #FFFBEB;
+    border-left: 5px solid var(--warn);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .rule-box strong { color: #92400E; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 5px; color: var(--navy); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #F8FAFC;
+  }
+  select:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: #fff;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: #fff; width: 100%; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid #CBD5E1; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  .progress-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dots {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid #CBD5E1;
+    background: #fff;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dot.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .dot.answered { border-color: var(--teal); background: #CCFBF1; color: var(--teal); }
+  .dot.active.answered { background: var(--navy); color: #fff; }
+
+  .canvas-wrap {
+    width: 100%;
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  canvas.q-canvas {
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 6px 8px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt-btn.selected {
+    border-color: var(--teal);
+    background: #F0FDFA;
+    box-shadow: 0 0 0 2px rgba(13,115,119,0.15);
+  }
+  .opt-letter {
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--teal);
+    color: #fff;
+  }
+  canvas.opt-canvas {
+    flex: 1;
+    width: 100%;
+    display: block;
+  }
+
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .nav-bar .btn { flex: 1; }
+
+  .security-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #CBD5E1;
+  }
+
+  /* Anti-Cheat Lock Overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .overlay-card {
+    background: #fff;
+    max-width: 440px;
+    width: 100%;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    border-top: 6px solid var(--danger);
+  }
+  .overlay-icon { font-size: 44px; margin-bottom: 6px; }
+  .overlay-title { font-size: 20px; font-weight: 700; color: var(--danger); margin: 0 0 8px; }
+  .overlay-msg { font-size: 15px; color: var(--text); line-height: 1.5; margin-bottom: 16px; }
+  .blurred { filter: blur(14px); pointer-events: none; }
+
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .done-icon { font-size: 54px; margin-bottom: 6px; }
+  .summary-box {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.7;
+    margin: 14px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">แบบทดสอบหลังเรียน (Post-test)</div>
+    <div class="topbar-sub">ฟิสิกส์ 2 (ว32206) ม.5 | การหักเหของแสงผ่านเลนส์</div>
+  </div>
+  <div id="timerDisplay" class="timer-pill hidden">25:00</div>
+</div>
+
+<!-- SCREEN 1: LOGIN & RULES -->
+<div id="screenStart" class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="badge badge-navy">10 ข้อ | เวลา 25 นาที</span>
+      <span class="badge badge-danger">ระบบคุมสอบระดับสูง (Server Grading)</span>
+    </div>
+    <h2 style="margin:6px 0 4px;color:var(--navy);font-size:20px;">ลงทะเบียนก่อนเข้าสู่ห้องสอบ</h2>
+    <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">กรุณาเลือกห้อง เลขที่ และพิมพ์ชื่อ-สกุลให้ถูกต้อง (ส่งได้เพียง 1 ครั้ง)</p>
+
+    <div class="rule-box">
+      <strong>กติกาการสอบออนไลน์ (อ่านก่อนเริ่ม):</strong><br>
+      1. <strong>ห้ามแยกจอ / ห้ามเปิดหน้าต่างลอย / ห้ามสลับแอป</strong> — ระบบจะล็อกหน้าจอและบันทึกจำนวนครั้งส่งครูอัตโนมัติ<br>
+      2. <strong>วางมือถือแบนราบกับโต๊ะ</strong> และเตรียมกระดาษทด 1 แผ่น (ข้อคำนวณ 4 ข้อหลังต้องมีร่องรอยวิธีคิดในกระดาษทดส่งครู)<br>
+      3. <strong>ส่งเสร็จแล้วคว่ำหน้าจอมือถือทันที</strong> เพื่อรอเฉลยพร้อมกันทั้งห้อง
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="selClass">ห้องเรียน</label>
+        <select id="selClass">
+          <option value="">-- เลือกห้อง --</option>
+          <option value="ม.5/1">ม.5/1</option>
+          <option value="ม.5/2">ม.5/2</option>
+          <option value="ม.5/3">ม.5/3</option>
+          <option value="ม.5/4">ม.5/4</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="selNo">เลขที่</label>
+        <select id="selNo">
+          <option value="">-- เลือกเลขที่ --</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="inpName">ชื่อ - นามสกุล (ไม่ต้องใส่คำนำหน้า)</label>
+      <input type="text" id="inpName" placeholder="เช่น สมชาย ใจดี" autocomplete="off">
+    </div>
+
+    <button id="btnStart" class="btn btn-primary" onclick="startExam()">เริ่มทำแบบทดสอบ (จับเวลา 25 นาที)</button>
+    <p id="startErr" style="color:var(--danger);font-size:13.5px;margin:8px 0 0;text-align:center;" class="hidden"></p>
+  </div>
+</div>
+
+<!-- SCREEN 2: EXAM -->
+<div id="screenExam" class="container hidden">
+  <div class="card">
+    <div class="progress-wrap">
+      <span id="qCounter" style="font-weight:700;color:var(--navy);">ข้อที่ 1 / 10</span>
+      <span id="partBadge" class="badge badge-navy">ตอนที่ 1: มโนทัศน์</span>
+    </div>
+
+    <div id="dotsBar" class="dots"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="questionCanvas" class="q-canvas"></canvas>
+    </div>
+
+    <div id="optionsContainer"></div>
+
+    <div class="nav-bar">
+      <button id="btnPrev" class="btn btn-outline" onclick="goQuestion(-1)">← ข้อก่อนหน้า</button>
+      <button id="btnNext" class="btn btn-teal" onclick="goQuestion(1)">ข้อถัดไป →</button>
+      <button id="btnSubmit" class="btn btn-primary hidden" onclick="confirmSubmit()">ส่งคำตอบ ✓</button>
+    </div>
+
+    <div class="security-strip">
+      <span id="studentLabel">ผู้สอบ: -</span>
+      <span id="violationBadge" class="badge badge-ok">สถานะปกติ (0 ครั้ง)</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: SUBMITTED -->
+<div id="screenDone" class="container hidden">
+  <div class="card center">
+    <div class="done-icon">✅</div>
+    <h2 style="margin:4px 0;color:var(--navy);">ส่งคำตอบเรียบร้อยแล้ว!</h2>
+    <p style="margin:4px 0 12px;color:var(--danger);font-weight:700;font-size:16px;">
+      กรุณาคว่ำหน้าจอมือถือลงบนโต๊ะ และรอครูเฉลยพร้อมกัน
+    </p>
+
+    <div id="doneSummary" class="summary-box"></div>
+    <div id="syncStatus" style="font-size:14px;font-weight:700;margin-bottom:10px;"></div>
+
+    <div id="backupBox" class="hidden" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;font-size:13px;text-align:left;">
+      <strong>รหัสคำตอบสำรอง (กรณีอินเทอร์เน็ตขัดข้อง ให้แจ้งครู):</strong>
+      <div id="backupCode" style="font-family:monospace;word-break:break-all;margin-top:4px;color:var(--navy);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANTI-CHEAT OVERLAY -->
+<div id="lockOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="overlay-icon">🚨</div>
+    <h3 class="overlay-title">ตรวจพบการออกจากหน้าสอบ!</h3>
+    <p id="lockReason" class="overlay-msg">ระบบตรวจพบการสลับหน้าจอ แยกหน้าจอ หรือเปิดหน้าต่างลอย เหตุการณ์นี้ถูกบันทึกส่งครูผู้สอนแล้ว</p>
+    <p id="lockCountText" style="font-weight:700;color:var(--navy);margin-bottom:14px;"></p>
+    <button id="btnResume" class="btn btn-danger" style="width:100%;" onclick="resumeExam()">ปิดหน้าต่างอื่นและกลับเข้าสู่การสอบ</button>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// ตั้งค่าครูผู้สอน (Teacher Configuration)
+// =========================================================================
+// นำ Web App URL จาก Google Apps Script (ไฟล์ google_sheets_receiver_v2.js) มาวางด้านล่าง
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwi_f5yGlLGQFooIbrJaLJKXxjizC-ZWaf9WzJknnfEl-aGeI6S6hKyCx67V217FZO1hw/exec";
+// เวลาสอบ (วินาที) ค่าเริ่มต้น 25 นาที = 1500 วินาที
+const EXAM_DURATION_SEC = 25 * 60;
+
+// =========================================================================
+// คลังข้อสอบ 10 ข้อ (ไม่มีเฉลยอยู่ในไฟล์นี้ — ตรวจคะแนนฝั่ง Google Apps Script 100%)
+// =========================================================================
+const QUESTION_BANK = [
+  {
+    id: 1, part: "conceptual",
+    q: "จากการทดลองหาความยาวโฟกัส (f) ของเลนส์นูน 2 ชิ้นที่ทำจากวัสดุชนิดเดียวกัน โดยรับแสงจากต้นไม้ระยะไกลมาฉายลงบนกระดาษขาว พบว่าเลนส์ชิ้นที่ A โค้งนูนหนากว่าเลนส์ชิ้นที่ B ข้อใดสรุปได้ถูกต้อง",
+    options: [
+      "เลนส์ชิ้นที่ A มีความยาวโฟกัสสั้นกว่าเลนส์ชิ้นที่ B และเกิดภาพจริงหัวกลับบนฉาก",
+      "เลนส์ชิ้นที่ A มีความยาวโฟกัสยาวกว่าเลนส์ชิ้นที่ B และเกิดภาพจริงหัวกลับบนฉาก",
+      "เลนส์ชิ้นที่ A มีความยาวโฟกัสสั้นกว่าเลนส์ชิ้นที่ B และเกิดภาพเสมือนหัวตั้งบนฉาก",
+      "เลนส์ทั้งสองชิ้นมีความยาวโฟกัสเท่ากันเพราะทำจากวัสดุชนิดเดียวกัน"
+    ]
+  },
+  {
+    id: 2, part: "conceptual",
+    q: "เมื่อแสงจากดวงดาวหรือวัตถุที่อยู่ไกลมาก (s >> 2f) ตกกระทบเลนส์วัตถุของกล้องโทรทรรศน์ ภาพที่เกิดขึ้นจากเลนส์วัตถุจะมีตำแหน่งและลักษณะเป็นอย่างไร",
+    options: [
+      "เกิดภาพเสมือน หัวตั้ง ขนาดใหญ่กว่าวัตถุ ที่ระยะอนันต์",
+      "เกิดภาพจริง หัวกลับ ขนาดเล็กกว่าวัตถุ ที่ตำแหน่งจุดโฟกัสของเลนส์วัตถุ",
+      "เกิดภาพจริง หัวกลับ ขนาดเท่าวัตถุ ที่ตำแหน่ง 2F ของเลนส์วัตถุ",
+      "เกิดภาพเสมือน หัวกลับ ขนาดเล็กกว่าวัตถุ ระหว่างเลนส์กับจุดโฟกัส"
+    ]
+  },
+  {
+    id: 3, part: "conceptual",
+    q: "เลนส์ตา (Eyepiece Lens) ในกล้องโทรทรรศน์ทำหน้าที่เสมือนแว่นขยายเพื่อส่องดูภาพจากเลนส์วัตถุ การเกิดภาพของเลนส์ตาต้องจัดให้วัตถุ (ภาพจากเลนส์วัตถุ) อยู่ในตำแหน่งใด และได้ภาพลักษณะใด",
+    options: [
+      "วางไกลกว่า 2F ได้ภาพจริง หัวกลับ ขนาดใหญ่",
+      "วางระหว่าง F กับ 2F ได้ภาพจริง หัวกลับ ขนาดใหญ่",
+      "วางใกล้กว่าจุดโฟกัส (s < f) ได้ภาพเสมือน หัวตั้ง (เทียบกับภาพแรก) ขนาดใหญ่",
+      "วางที่ตำแหน่ง 2F พอดี ได้ภาพเสมือน หัวตั้ง ขนาดเท่าเดิม"
+    ]
+  },
+  {
+    id: 4, part: "conceptual",
+    q: "ในการเขียนแผนภาพรังสีแสง (Ray Diagram) เพื่อหาตำแหน่งภาพของเลนส์นูน ข้อใดกล่าวถึงเส้นทางของรังสีแสง 2 เส้นหลักได้ถูกต้อง",
+    options: [
+      "รังสีที่ขนานแกนมุขสำคัญจะหักเหผ่านจุด 2F และรังสีที่ผ่านกึ่งกลางเลนส์จะสะท้อนกลับ",
+      "รังสีที่ขนานแกนมุขสำคัญจะหักเหผ่านจุดโฟกัส (F) และรังสีที่ผ่านจุดกึ่งกลางเลนส์ (O) จะตรงไปไม่เบี่ยงเบน",
+      "รังสีที่ผ่านจุดโฟกัส (F) จะหักเหผ่านจุดกึ่งกลางเลนส์ (O) และรังสีขนานแกนมุขสำคัญจะตรงไปไม่เบี่ยงเบน",
+      "รังสีทุกเส้นที่ผ่านเลนส์นูนจะหักเหถ่างออกจากกันเสมอ ต้องต่อเส้นประย้อนกลับมาตัดกันด้านหน้าเลนส์"
+    ]
+  },
+  {
+    id: 5, part: "conceptual",
+    q: "ข้อใดเปรียบเทียบสมบัติและลักษณะภาพของ \"เลนส์นูน\" กับ \"เลนส์เว้า\" ได้ถูกต้อง",
+    options: [
+      "เลนส์นูนเป็นเลนส์กระจายแสง ส่วนเลนส์เว้าเป็นเลนส์รวมแสง",
+      "เลนส์เว้าสามารถฉายภาพลงบนฉากได้เหมือนเลนส์นูนเมื่อวางวัตถุไกลกว่า 2F",
+      "เลนส์นูนเกิดได้ทั้งภาพจริงและภาพเสมือน ส่วนเลนส์เว้าเกิดได้เฉพาะภาพเสมือนหัวตั้งขนาดเล็กกว่าวัตถุเท่านั้น",
+      "ทั้งเลนส์นูนและเลนส์เว้าให้ภาพเสมือนที่มีขนาดใหญ่กว่าวัตถุเสมอ"
+    ]
+  },
+  {
+    id: 6, part: "conceptual",
+    q: "นักเรียนกลุ่มหนึ่งคำนวณระยะห่างเลนส์กล้องโทรทรรศน์ตามทฤษฎีได้ L_ทฤษฎี = 25 cm แต่เมื่อนำกล้องไปทดสอบส่องป้ายชื่ออาคารเรียนที่ห่างออกไป 15 เมตร ต้องยืดท่อเป็น L_ทดลอง = 26.2 cm จึงจะชัดที่สุด สาเหตุทางฟิสิกส์ที่สำคัญที่สุดคือข้อใด",
+    options: [
+      "เพราะเลนส์นูนเสื่อมสภาพทำให้ความยาวโฟกัสเพิ่มขึ้นเอง",
+      "เพราะป้ายอาคารไม่ได้อยู่ที่ระยะอนันต์ ภาพจริงจากเลนส์วัตถุจึงเกิดเลยจุดโฟกัส (s' > f_o) ออกไปเล็กน้อย",
+      "เพราะแสงเดินทางในอากาศช้าลงเมื่อวัตถุอยู่ใกล้กว่าดวงดาว",
+      "เพราะนักเรียนสลับตำแหน่งเลนส์วัตถุกับเลนส์ตาขณะประกอบท่อ"
+    ]
+  },
+  {
+    id: 7, part: "calc",
+    q: "[ข้อคำนวณ - เขียนวิธีทำลงกระดาษทด] วางวัตถุไว้หน้าเลนส์นูนที่มีความยาวโฟกัส 10 เซนติเมตร ที่ระยะห่างจากเลนส์ 30 เซนติเมตร จะเกิดภาพที่ระยะห่างจากเลนส์กี่เซนติเมตร และเป็นภาพชนิดใด",
+    options: [
+      "ห่างจากเลนส์ 15 เซนติเมตร เป็นภาพจริง หัวกลับ ขนาดเล็กกว่าวัตถุ",
+      "ห่างจากเลนส์ 15 เซนติเมตร เป็นภาพเสมือน หัวตั้ง ขนาดเล็กกว่าวัตถุ",
+      "ห่างจากเลนส์ 20 เซนติเมตร เป็นภาพจริง หัวกลับ ขนาดใหญ่กว่าวัตถุ",
+      "ห่างจากเลนส์ 30 เซนติเมตร เป็นภาพจริง หัวกลับ ขนาดเท่าวัตถุ"
+    ]
+  },
+  {
+    id: 8, part: "calc",
+    q: "[ข้อคำนวณ - เขียนวิธีทำลงกระดาษทด] นักเรียนใช้เลนส์นูนความยาวโฟกัส 12 เซนติเมตร เป็นแว่นขยายส่องดูตัวอักษรขนาดเล็ก โดยวางตัวอักษรห่างจากเลนส์ 8 เซนติเมตร ภาพที่มองเห็นจะอยู่ที่ระยะใด และมีกำลังขยายกี่เท่า",
+    options: [
+      "ห่างจากเลนส์ 24 เซนติเมตร ด้านหลังเลนส์ (ภาพจริง) กำลังขยาย 3 เท่า",
+      "ห่างจากเลนส์ 24 เซนติเมตร ด้านเดียวกับวัตถุ (ภาพเสมือน) กำลังขยาย 3 เท่า",
+      "ห่างจากเลนส์ 4.8 เซนติเมตร ด้านเดียวกับวัตถุ (ภาพเสมือน) กำลังขยาย 0.6 เท่า",
+      "ห่างจากเลนส์ 20 เซนติเมตร ด้านหลังเลนส์ (ภาพจริง) กำลังขยาย 2.5 เท่า"
+    ]
+  },
+  {
+    id: 9, part: "calc",
+    q: "[ข้อคำนวณ - เขียนวิธีทำลงกระดาษทด] ในการสร้างกล้องโทรทรรศน์แบบหักเหแสง หากเลือกใช้เลนส์วัตถุมีความยาวโฟกัส 20 เซนติเมตร และเลนส์ตามีความยาวโฟกัส 5 เซนติเมตร จะมีกำลังขยายกี่เท่า และควรวางเลนส์ทั้งสองห่างกันตามทฤษฎีกี่เซนติเมตร (ดูวัตถุไกลมาก)",
+    options: [
+      "กำลังขยาย 4 เท่า, ระยะห่าง 25 เซนติเมตร",
+      "กำลังขยาย 5 เท่า, ระยะห่าง 15 เซนติเมตร",
+      "กำลังขยาย 25 เท่า, ระยะห่าง 4 เซนติเมตร",
+      "กำลังขยาย 4 เท่า, ระยะห่าง 15 เซนติเมตร"
+    ]
+  },
+  {
+    id: 10, part: "calc",
+    q: "[ข้อคำนวณ - เขียนวิธีทำลงกระดาษทด] มีเลนส์วัตถุความยาวโฟกัส 15 เซนติเมตร ต้องการออกแบบกล้องโทรทรรศน์กำลังขยาย 3 เท่า ต้องใช้เลนส์ตาความยาวโฟกัสกี่เซนติเมตร และหากวัดระยะห่างเลนส์จริงขณะภาพชัดได้ 21 เซนติเมตร จะมี % Error เทียบกับระยะทฤษฎีเท่าใด",
+    options: [
+      "เลนส์ตา f_e = 5 เซนติเมตร และมีความคลาดเคลื่อน 5%",
+      "เลนส์ตา f_e = 5 เซนติเมตร และมีความคลาดเคลื่อน 10%",
+      "เลนส์ตา f_e = 45 เซนติเมตร และมีความคลาดเคลื่อน 5%",
+      "เลนส์ตา f_e = 3 เซนติเมตร และมีความคลาดเคลื่อน 15%"
+    ]
+  }
+];
+
+// =========================================================================
+// State Variables
+// =========================================================================
+let student = { cls: "", no: "", name: "" };
+let examQuestions = [];
+let answers = {}; // question.id -> chosen original option index (0..3)
+let currentIdx = 0;
+let timeLeft = EXAM_DURATION_SEC;
+let timerInterval = null;
+let examActive = false;
+let violations = 0;
+let violationLog = [];
+let lastViolationTs = 0;
+
+// Populate Student Number dropdown (1-45)
+(function initDropdown() {
+  const sel = document.getElementById("selNo");
+  for (let i = 1; i <= 45; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = "เลขที่ " + i;
+    sel.appendChild(opt);
+  }
+})();
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// =========================================================================
+// Thai-Aware Canvas Text Renderer (Anti-Copy)
+// =========================================================================
+function segmentThaiWords(text) {
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    const seg = new Intl.Segmenter("th", { granularity: "word" });
+    return Array.from(seg.segment(text), s => s.segment);
+  }
+  return text.split("");
+}
+
+function renderTextToCanvas(canvas, text, opts = {}) {
+  const dpr = window.devicePixelRatio || 2;
+  const cssWidth = Math.max(240, canvas.parentElement.clientWidth - (opts.padParent || 16));
+  const fontSize = opts.fontSize || 16;
+  const lineHeight = opts.lineHeight || Math.round(fontSize * 1.55);
+  const padX = opts.padX || 10;
+  const padY = opts.padY || 10;
+  const fontWeight = opts.bold ? "700" : "400";
+  const fontStr = `${fontWeight} ${fontSize}px 'Sarabun', sans-serif`;
+
+  const ctx = canvas.getContext("2d");
+  ctx.font = fontStr;
+
+  const words = segmentThaiWords(text);
+  const maxWidth = cssWidth - padX * 2;
+  const lines = [];
+  let line = "";
+
+  for (const w of words) {
+    const testLine = line + w;
+    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+      lines.push(line.trimEnd());
+      line = w.trimStart();
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) lines.push(line.trimEnd());
+
+  const cssHeight = Math.max(lineHeight + padY * 2, lines.length * lineHeight + padY * 2);
+  canvas.style.width = cssWidth + "px";
+  canvas.style.height = cssHeight + "px";
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  if (opts.watermark) {
+    ctx.save();
+    ctx.fillStyle = "rgba(27, 54, 93, 0.055)";
+    ctx.font = "700 14px 'Sarabun', sans-serif";
+    ctx.translate(cssWidth / 2, cssHeight / 2);
+    ctx.rotate(-0.18);
+    ctx.textAlign = "center";
+    ctx.fillText(opts.watermark, 0, 0);
+    ctx.restore();
+  }
+
+  ctx.font = fontStr;
+  ctx.fillStyle = opts.color || "#1E293B";
+  ctx.textBaseline = "top";
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, padX, padY + idx * lineHeight);
+  });
+}
+
+// =========================================================================
+// Start Exam
+// =========================================================================
+function startExam() {
+  const cls = document.getElementById("selClass").value;
+  const no = document.getElementById("selNo").value;
+  const name = document.getElementById("inpName").value.trim();
+  const errEl = document.getElementById("startErr");
+
+  if (!cls || !no || name.length < 2) {
+    errEl.textContent = "กรุณาเลือกห้อง เลขที่ และพิมพ์ชื่อ-สกุลให้ครบถ้วน";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  if (isSplitScreenNow()) {
+    errEl.textContent = "ตรวจพบว่าหน้าจอมือถือถูกแบ่งครึ่ง/ย่อขนาด กรุณาขยายเต็มจอก่อนเริ่มสอบ";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  errEl.classList.add("hidden");
+  student = { cls, no, name };
+
+  examQuestions = shuffle(QUESTION_BANK).map(q => {
+    const indexedOpts = q.options.map((text, origIdx) => ({ text, origIdx }));
+    return { ...q, shuffledOpts: shuffle(indexedOpts) };
+  });
+
+  document.getElementById("screenStart").classList.add("hidden");
+  document.getElementById("screenExam").classList.remove("hidden");
+  document.getElementById("timerDisplay").classList.remove("hidden");
+  document.getElementById("studentLabel").textContent = `${cls} เลขที่ ${no} (${name})`;
+
+  examActive = true;
+  currentIdx = 0;
+
+  renderDots();
+  renderCurrentQuestion();
+  startTimer();
+
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+function startTimer() {
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(Math.max(0, timeLeft) / 60)).padStart(2, "0");
+  const s = String(Math.max(0, timeLeft) % 60).padStart(2, "0");
+  const el = document.getElementById("timerDisplay");
+  el.textContent = `${m}:${s}`;
+  if (timeLeft <= 180) el.classList.add("urgent");
+}
+
+function renderDots() {
+  const bar = document.getElementById("dotsBar");
+  bar.innerHTML = "";
+  examQuestions.forEach((q, idx) => {
+    const d = document.createElement("div");
+    d.className = "dot" + (idx === currentIdx ? " active" : "") + (answers[q.id] !== undefined ? " answered" : "");
+    d.textContent = idx + 1;
+    d.onclick = () => { currentIdx = idx; renderDots(); renderCurrentQuestion(); };
+    bar.appendChild(d);
+  });
+}
+
+const THAI_LETTERS = ["ก", "ข", "ค", "ง"];
+
+function renderCurrentQuestion() {
+  const q = examQuestions[currentIdx];
+  document.getElementById("qCounter").textContent = `ข้อที่ ${currentIdx + 1} / ${examQuestions.length}`;
+  const pb = document.getElementById("partBadge");
+  if (q.part === "calc") {
+    pb.textContent = "ตอนที่ 2: คำนวณ H&H (ทดลงกระดาษ)";
+    pb.className = "badge badge-warn";
+  } else {
+    pb.textContent = "ตอนที่ 1: มโนทัศน์ฟิสิกส์";
+    pb.className = "badge badge-navy";
+  }
+
+  const qCanvas = document.getElementById("questionCanvas");
+  const wm = `${student.cls} เลขที่ ${student.no} • ห้ามบันทึกภาพ`;
+  renderTextToCanvas(qCanvas, `ข้อ ${currentIdx + 1}. ${q.q}`, {
+    fontSize: 16.5, bold: true, color: "#1B365D", padX: 10, padY: 12, watermark: wm
+  });
+
+  const optContainer = document.getElementById("optionsContainer");
+  optContainer.innerHTML = "";
+  q.shuffledOpts.forEach((optObj, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn" + (answers[q.id] === optObj.origIdx ? " selected" : "");
+    btn.onclick = () => {
+      answers[q.id] = optObj.origIdx;
+      renderDots();
+      renderCurrentQuestion();
+    };
+
+    const letter = document.createElement("div");
+    letter.className = "opt-letter";
+    letter.textContent = THAI_LETTERS[idx];
+
+    const c = document.createElement("canvas");
+    c.className = "opt-canvas";
+
+    btn.appendChild(letter);
+    btn.appendChild(c);
+    optContainer.appendChild(btn);
+
+    renderTextToCanvas(c, optObj.text, {
+      fontSize: 15, bold: false, color: "#1E293B", padX: 4, padY: 6, padParent: 66
+    });
+  });
+
+  document.getElementById("btnPrev").disabled = (currentIdx === 0);
+  const isLast = (currentIdx === examQuestions.length - 1);
+  document.getElementById("btnNext").classList.toggle("hidden", isLast);
+  document.getElementById("btnSubmit").classList.toggle("hidden", !isLast);
+}
+
+function goQuestion(delta) {
+  const next = currentIdx + delta;
+  if (next >= 0 && next < examQuestions.length) {
+    currentIdx = next;
+    renderDots();
+    renderCurrentQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+// =========================================================================
+// High-Security Anti-Cheat Engine (Split-Screen + Blur + Tab Switch)
+// =========================================================================
+function isSplitScreenNow() {
+  const hRatio = window.innerHeight / (window.screen.availHeight || window.screen.height);
+  const wRatio = window.innerWidth / (window.screen.availWidth || window.screen.width);
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobile) {
+    return hRatio < 0.62 || wRatio < 0.72;
+  }
+  return wRatio < 0.45 && window.innerWidth < 520;
+}
+
+function triggerViolation(reason) {
+  if (!examActive) return;
+  const now = Date.now();
+  if (now - lastViolationTs < 1500) return;
+  lastViolationTs = now;
+
+  violations++;
+  const timeStr = new Date().toLocaleTimeString("th-TH");
+  violationLog.push(`[${timeStr}] ${reason}`);
+
+  const vb = document.getElementById("violationBadge");
+  vb.textContent = `เตือนออกนอกจอ (${violations} ครั้ง)`;
+  vb.className = "badge badge-danger";
+
+  document.getElementById("screenExam").classList.add("blurred");
+  document.getElementById("lockReason").textContent = `สาเหตุ: ${reason} — เหตุการณ์นี้ถูกบันทึกแนบไปกับคะแนนส่งครูผู้สอนแล้ว`;
+  document.getElementById("lockCountText").textContent = `จำนวนครั้งที่ตรวจพบทั้งหมด: ${violations} ครั้ง`;
+  document.getElementById("lockOverlay").classList.add("show");
+}
+
+function resumeExam() {
+  if (isSplitScreenNow()) {
+    alert("ยังตรวจพบการแบ่งหน้าจออยู่ กรุณาปิดอีกแอปแล้วขยายหน้าสอบให้เต็มจอก่อนครับ");
+    return;
+  }
+  document.getElementById("lockOverlay").classList.remove("show");
+  document.getElementById("screenExam").classList.remove("blurred");
+  renderCurrentQuestion();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && examActive) {
+    triggerViolation("สลับแท็บหรือพับหน้าจอไปแอปอื่น");
+  }
+});
+
+window.addEventListener("blur", () => {
+  if (examActive) {
+    triggerViolation("หน้าสอบหลุดโฟกัส (แตะหน้าต่างลอย/แจ้งเตือน/แยกจอ)");
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (!examActive) return;
+  if (isSplitScreenNow()) {
+    triggerViolation("เปิดโหมดแยกหน้าจอ (Split-Screen) หรือย่อหน้าต่าง");
+  } else {
+    renderCurrentQuestion();
+  }
+});
+
+["contextmenu", "copy", "cut", "dragstart"].forEach(ev => {
+  document.addEventListener(ev, e => { if (examActive) e.preventDefault(); });
+});
+document.addEventListener("keydown", e => {
+  if (!examActive) return;
+  if ((e.ctrlKey || e.metaKey) && ["c", "x", "p", "u", "s", "a"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+  }
+  if (e.key === "F12" || e.key === "PrintScreen") {
+    e.preventDefault();
+    triggerViolation("กดปุ่มต้องห้ามขณะสอบ");
+  }
+});
+
+// =========================================================================
+// Submit Raw Answers to Google Apps Script (Server-Side Grading)
+// =========================================================================
+function confirmSubmit() {
+  const answeredCount = Object.keys(answers).length;
+  if (answeredCount < examQuestions.length) {
+    const missing = examQuestions.length - answeredCount;
+    if (!confirm(`คุณยังทำไม่ครบ (เหลืออีก ${missing} ข้อ)\nยืนยันต้องการส่งคำตอบเลยหรือไม่?`)) {
+      return;
+    }
+  } else {
+    if (!confirm("ยืนยันการส่งคำตอบ? (เมื่อส่งแล้วจะไม่สามารถกลับมาแก้ไขได้)")) {
+      return;
+    }
+  }
+  submitExam(false);
+}
+
+async function submitExam(isAutoTimeout) {
+  examActive = false;
+  clearInterval(timerInterval);
+  document.getElementById("lockOverlay").classList.remove("show");
+  document.getElementById("screenExam").classList.remove("blurred");
+
+  // Collect raw choices only (Q1..Q10 -> original option index 0..3, or -1 if blank)
+  const rawAnswers = {};
+  const rawList = [];
+  QUESTION_BANK.forEach(q => {
+    const chosen = (answers[q.id] !== undefined) ? answers[q.id] : -1;
+    rawAnswers[`Q${q.id}`] = chosen;
+    rawList.push(chosen);
+  });
+
+  const usedSec = EXAM_DURATION_SEC - Math.max(0, timeLeft);
+  const usedStr = `${Math.floor(usedSec / 60)} นาที ${usedSec % 60} วินาที`;
+
+  const payload = {
+    timestamp: new Date().toLocaleString("th-TH"),
+    classroom: student.cls,
+    studentNo: student.no,
+    studentName: student.name,
+    timeUsed: usedStr,
+    violations,
+    violationLog: violationLog.join(" | ") || "ปกติ",
+    autoTimeout: isAutoTimeout ? "หมดเวลาส่งอัตโนมัติ" : "กดส่งเอง",
+    rawAnswers
+  };
+
+  document.getElementById("screenExam").classList.add("hidden");
+  document.getElementById("timerDisplay").classList.add("hidden");
+  document.getElementById("screenDone").classList.remove("hidden");
+
+  const vColor = violations === 0 ? "var(--ok)" : "var(--danger)";
+  const renderSummary = (scoreHtml = "") => {
+    document.getElementById("doneSummary").innerHTML = `
+      <strong>ผู้เข้าสอบ:</strong> ${student.cls} เลขที่ ${student.no} — ${student.name}<br>
+      <strong>เวลาที่ใช้:</strong> ${usedStr} (${payload.autoTimeout})<br>
+      ${scoreHtml}
+      <strong>บันทึกการคุมสอบ:</strong> <span style="color:${vColor};font-weight:700;">ออกนอกจอ/แยกจอ ${violations} ครั้ง</span>
+    `;
+  };
+  renderSummary();
+
+  // Raw backup code (contains only student's choices, no answer key)
+  const backupStr = `${student.cls}|#${student.no}|${student.name}|ANS:${rawList.join(",")}|V${violations}`;
+  document.getElementById("backupCode").textContent = backupStr;
+
+  const statusEl = document.getElementById("syncStatus");
+  if (!GOOGLE_SCRIPT_URL) {
+    statusEl.style.color = "var(--warn)";
+    statusEl.textContent = "โหมดทดสอบ (ยังไม่ได้ใส่ลิงก์ Google Sheets) — ระบบพร้อมตรวจคะแนนเมื่อเชื่อมต่อ Apps Script";
+    document.getElementById("backupBox").classList.remove("hidden");
+    return;
+  }
+
+  statusEl.style.color = "var(--navy)";
+  statusEl.textContent = "กำลังส่งคำตอบให้ระบบครูผู้สอนตรวจคะแนน...";
+  try {
+    // Simple CORS POST (text/plain avoids preflight; GAS returns JSON)
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (result && result.status === "ok") {
+      if (result.showScore && result.totalScore !== undefined) {
+        renderSummary(`<strong>คะแนนที่ได้:</strong> <span style="color:var(--teal);font-size:18px;font-weight:700;">${result.totalScore} / 10 คะแนน</span> (มโนทัศน์ ${result.conceptualScore}/6, คำนวณ ${result.calcScore}/4)<br>`);
+      } else {
+        renderSummary(`<strong>สถานะคะแนน:</strong> <span style="color:var(--teal);font-weight:700;">ตรวจและบันทึกเข้าสู่ระบบครูผู้สอนแล้ว (รอประกาศพร้อมเฉลย)</span><br>`);
+      }
+      statusEl.style.color = "var(--ok)";
+      statusEl.textContent = "✓ ตรวจและบันทึกคะแนนเข้า Google Sheets ของครูเรียบร้อยแล้ว";
+    } else {
+      throw new Error("Unexpected response");
+    }
+  } catch (err) {
+    // Fallback: send with no-cors in case browser blocked reading response
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      statusEl.style.color = "var(--ok)";
+      statusEl.textContent = "✓ ส่งคำตอบเข้าสู่ระบบครูผู้สอนแล้ว (รอครูประกาศคะแนน)";
+    } catch (err2) {
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "ส่งคำตอบไม่สำเร็จ (อินเทอร์เน็ตขัดข้อง) กรุณายกมือแจ้งครูพร้อมรหัสสำรองด้านล่าง";
+      document.getElementById("backupBox").classList.remove("hidden");
+    }
+  }
+}
+</script>
+</body>
+</html>
