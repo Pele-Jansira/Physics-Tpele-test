@@ -300,14 +300,14 @@
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span class="badge badge-navy">10 ข้อ | เวลา 25 นาที</span>
-      <span class="badge badge-danger">ระบบคุมสอบระดับสูง (Server Grading)</span>
+      <span class="badge badge-danger">ระบบคุมสอบเรียลไทม์ v3</span>
     </div>
     <h2 style="margin:6px 0 4px;color:var(--navy);font-size:20px;">ลงทะเบียนก่อนเข้าสู่ห้องสอบ</h2>
     <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">กรุณาเลือกห้อง เลขที่ และพิมพ์ชื่อ-สกุลให้ถูกต้อง (ส่งได้เพียง 1 ครั้ง)</p>
 
     <div class="rule-box">
       <strong>กติกาการสอบออนไลน์ (อ่านก่อนเริ่ม):</strong><br>
-      1. <strong>ห้ามแยกจอ / ห้ามเปิดหน้าต่างลอย / ห้ามสลับแอป</strong> — ระบบจะล็อกหน้าจอและบันทึกจำนวนครั้งส่งครูอัตโนมัติ<br>
+      1. <strong>ห้ามแยกจอ / ห้ามเปิดหน้าต่างลอย / ห้ามสลับแอป</strong> — ระบบจะล็อกหน้าจอและแจ้งเตือนไปยังจอคอมพิวเตอร์ครูทันทีแบบเรียลไทม์<br>
       2. <strong>วางมือถือแบนราบกับโต๊ะ</strong> และเตรียมกระดาษทด 1 แผ่น (ข้อคำนวณ 4 ข้อหลังต้องมีร่องรอยวิธีคิดในกระดาษทดส่งครู)<br>
       3. <strong>ส่งเสร็จแล้วคว่ำหน้าจอมือถือทันที</strong> เพื่อรอเฉลยพร้อมกันทั้งห้อง
     </div>
@@ -394,7 +394,7 @@
   <div class="overlay-card">
     <div class="overlay-icon">🚨</div>
     <h3 class="overlay-title">ตรวจพบการออกจากหน้าสอบ!</h3>
-    <p id="lockReason" class="overlay-msg">ระบบตรวจพบการสลับหน้าจอ แยกหน้าจอ หรือเปิดหน้าต่างลอย เหตุการณ์นี้ถูกบันทึกส่งครูผู้สอนแล้ว</p>
+    <p id="lockReason" class="overlay-msg">ระบบตรวจพบการสลับหน้าจอ แยกหน้าจอ หรือเปิดหน้าต่างลอย และได้ส่งแจ้งเตือนไปยังจอคอมพิวเตอร์ครูผู้สอนแล้ว</p>
     <p id="lockCountText" style="font-weight:700;color:var(--navy);margin-bottom:14px;"></p>
     <button id="btnResume" class="btn btn-danger" style="width:100%;" onclick="resumeExam()">ปิดหน้าต่างอื่นและกลับเข้าสู่การสอบ</button>
   </div>
@@ -404,7 +404,7 @@
 // =========================================================================
 // ตั้งค่าครูผู้สอน (Teacher Configuration)
 // =========================================================================
-// นำ Web App URL จาก Google Apps Script (ไฟล์ google_sheets_receiver_v2.js) มาวางด้านล่าง
+// นำ Web App URL จาก Google Apps Script (ไฟล์ google_sheets_receiver_v3.js) มาวางด้านล่าง
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwi_f5yGlLGQFooIbrJaLJKXxjizC-ZWaf9WzJknnfEl-aGeI6S6hKyCx67V217FZO1hw/exec";
 // เวลาสอบ (วินาที) ค่าเริ่มต้น 25 นาที = 1500 วินาที
 const EXAM_DURATION_SEC = 25 * 60;
@@ -520,7 +520,7 @@ const QUESTION_BANK = [
 // =========================================================================
 let student = { cls: "", no: "", name: "" };
 let examQuestions = [];
-let answers = {}; // question.id -> chosen original option index (0..3)
+let answers = {};
 let currentIdx = 0;
 let timeLeft = EXAM_DURATION_SEC;
 let timerInterval = null;
@@ -528,8 +528,8 @@ let examActive = false;
 let violations = 0;
 let violationLog = [];
 let lastViolationTs = 0;
+let lastLiveAlertTs = 0;
 
-// Populate Student Number dropdown (1-45)
 (function initDropdown() {
   const sel = document.getElementById("selNo");
   for (let i = 1; i <= 45; i++) {
@@ -760,7 +760,7 @@ function goQuestion(delta) {
 }
 
 // =========================================================================
-// High-Security Anti-Cheat Engine (Split-Screen + Blur + Tab Switch)
+// High-Security Anti-Cheat Engine + REAL-TIME LIVE ALERT (v3)
 // =========================================================================
 function isSplitScreenNow() {
   const hRatio = window.innerHeight / (window.screen.availHeight || window.screen.height);
@@ -770,6 +770,35 @@ function isSplitScreenNow() {
     return hRatio < 0.62 || wRatio < 0.72;
   }
   return wRatio < 0.45 && window.innerWidth < 520;
+}
+
+function sendLiveAlert(reason) {
+  if (!GOOGLE_SCRIPT_URL) return;
+  const now = Date.now();
+  // Cooldown 3 seconds to avoid flooding Google Sheets
+  if (now - lastLiveAlertTs < 3000) return;
+  lastLiveAlertTs = now;
+
+  const alertPayload = {
+    eventType: "ALERT",
+    timestamp: new Date().toLocaleTimeString("th-TH"),
+    classroom: student.cls,
+    studentNo: student.no,
+    studentName: student.name,
+    currentQuestion: `ข้อ ${currentIdx + 1} (Q${examQuestions[currentIdx]?.id || "-"})`,
+    reason: reason,
+    violations: violations
+  };
+
+  try {
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(alertPayload)
+    }).catch(() => {});
+  } catch (e) {}
 }
 
 function triggerViolation(reason) {
@@ -782,12 +811,15 @@ function triggerViolation(reason) {
   const timeStr = new Date().toLocaleTimeString("th-TH");
   violationLog.push(`[${timeStr}] ${reason}`);
 
+  // Send immediate real-time alert to Teacher's Google Sheets
+  sendLiveAlert(reason);
+
   const vb = document.getElementById("violationBadge");
   vb.textContent = `เตือนออกนอกจอ (${violations} ครั้ง)`;
   vb.className = "badge badge-danger";
 
   document.getElementById("screenExam").classList.add("blurred");
-  document.getElementById("lockReason").textContent = `สาเหตุ: ${reason} — เหตุการณ์นี้ถูกบันทึกแนบไปกับคะแนนส่งครูผู้สอนแล้ว`;
+  document.getElementById("lockReason").textContent = `สาเหตุ: ${reason} — ระบบได้ส่งแจ้งเตือนไปยังหน้าจอครูผู้สอนทันทีแล้ว`;
   document.getElementById("lockCountText").textContent = `จำนวนครั้งที่ตรวจพบทั้งหมด: ${violations} ครั้ง`;
   document.getElementById("lockOverlay").classList.add("show");
 }
@@ -861,7 +893,6 @@ async function submitExam(isAutoTimeout) {
   document.getElementById("lockOverlay").classList.remove("show");
   document.getElementById("screenExam").classList.remove("blurred");
 
-  // Collect raw choices only (Q1..Q10 -> original option index 0..3, or -1 if blank)
   const rawAnswers = {};
   const rawList = [];
   QUESTION_BANK.forEach(q => {
@@ -874,6 +905,7 @@ async function submitExam(isAutoTimeout) {
   const usedStr = `${Math.floor(usedSec / 60)} นาที ${usedSec % 60} วินาที`;
 
   const payload = {
+    eventType: "SUBMIT",
     timestamp: new Date().toLocaleString("th-TH"),
     classroom: student.cls,
     studentNo: student.no,
@@ -900,7 +932,6 @@ async function submitExam(isAutoTimeout) {
   };
   renderSummary();
 
-  // Raw backup code (contains only student's choices, no answer key)
   const backupStr = `${student.cls}|#${student.no}|${student.name}|ANS:${rawList.join(",")}|V${violations}`;
   document.getElementById("backupCode").textContent = backupStr;
 
@@ -915,7 +946,6 @@ async function submitExam(isAutoTimeout) {
   statusEl.style.color = "var(--navy)";
   statusEl.textContent = "กำลังส่งคำตอบให้ระบบครูผู้สอนตรวจคะแนน...";
   try {
-    // Simple CORS POST (text/plain avoids preflight; GAS returns JSON)
     const res = await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -934,7 +964,6 @@ async function submitExam(isAutoTimeout) {
       throw new Error("Unexpected response");
     }
   } catch (err) {
-    // Fallback: send with no-cors in case browser blocked reading response
     try {
       await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
